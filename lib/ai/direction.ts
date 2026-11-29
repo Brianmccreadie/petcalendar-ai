@@ -1,4 +1,4 @@
-import { CALENDAR_STYLES, type Medium } from '../types'
+import { ALL_STYLES, type Medium } from '../types'
 
 // ---------------------------------------------------------------------------
 // Art direction shared by every page: how each month is framed, and what the
@@ -108,7 +108,7 @@ const MEDIUM_LOOK: Record<Exclude<Medium, 'photo'>, string> = {
 
 /** The look rules for a theme: photographic by default, or the theme's own medium. */
 export function lookRules(styleId?: string | null): string {
-  const medium = CALENDAR_STYLES.find((style) => style.id === styleId)?.medium
+  const medium = ALL_STYLES.find((style) => style.id === styleId)?.medium
   if (!medium || medium === 'photo') return LOOK_RULES
   return [
     `Look: the whole image is ${MEDIUM_LOOK[medium]}. It must be unmistakably that medium at a glance — never a photograph, never a realistic digital painting, and never a photographic animal placed into an illustrated background.`,
@@ -120,7 +120,7 @@ export function lookRules(styleId?: string | null): string {
 
 /** One line that leads the prompt for a painted or drawn theme, so the medium outranks the photographic reference. */
 export function mediumLead(styleId?: string | null): string | null {
-  const medium = CALENDAR_STYLES.find((style) => style.id === styleId)?.medium
+  const medium = ALL_STYLES.find((style) => style.id === styleId)?.medium
   if (!medium || medium === 'photo') return null
   return `MEDIUM — decides everything about how this image looks: ${MEDIUM_LOOK[medium]}. The reference photos show who the pet is; they do not set the style. Do not reproduce their photographic look.`
 }
