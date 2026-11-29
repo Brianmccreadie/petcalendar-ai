@@ -59,6 +59,11 @@ export function MuralWorld() {
           <Cutout name="cherub2" eager className={`left-[29%] top-[8%] hidden ${size.sm} sm:block`} depth={0.5} rotate={-4} bob={7} delay={0.45} />
           <Cutout name="corgi" eager className={`right-[24%] top-[16%] hidden ${size.md} md:block`} depth={0.9} rotate={-6} bob={7} delay={0.5} />
 
+          {/* a few of the finished thing, drifting past */}
+          <Cutout name="calendar1" eager className="left-[21%] top-[66%] hidden w-[clamp(4.5rem,8vw,8.5rem)] lg:block" depth={0.6} rotate={-11} bob={8} delay={0.4} sizes="9vw" />
+          <Cutout name="calendar2" eager className="right-[19%] top-[67%] hidden w-[clamp(4.5rem,8vw,8.5rem)] md:block" depth={0.65} rotate={9} bob={9} delay={0.55} sizes="9vw" />
+          <Cutout name="calendar1" eager flip className="right-[31%] top-[7%] hidden w-[clamp(2.75rem,4.5vw,5rem)] lg:block" depth={0.3} rotate={14} bob={11} delay={0.7} sizes="5vw" />
+
           {/* behind the headline */}
           <Cutout
             name="king"

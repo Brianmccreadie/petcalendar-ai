@@ -6,12 +6,15 @@ export type CutoutName =
   | 'duchess' | 'musketeer' | 'sorceress' | 'siamese' | 'pig' | 'bunny'
   | 'dachshund' | 'corgi' | 'poodle' | 'cloud1' | 'cloud2' | 'garland'
   | 'galleon' | 'saturn' | 'moon' | 'balloon' | 'castle' | 'mesa' | 'temple'
+  | 'calendar1' | 'calendar2'
 
 /** Pixel size of each full-size file, so the browser can reserve the space before it loads. */
 const SIZE: Record<CutoutName, [number, number]> = {
   astronaut: [880, 674],
   balloon: [493, 880],
   bunny: [523, 880],
+  calendar1: [529, 880],
+  calendar2: [576, 880],
   castle: [777, 880],
   cherub: [880, 658],
   cherub2: [880, 668],
