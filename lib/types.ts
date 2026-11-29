@@ -180,9 +180,12 @@ export interface CalendarStyle {
   preview: string
   /** Set for themes that are painted rather than photographed. */
   medium?: Medium
+  /** No longer offered to new customers; calendars already made with it still work. */
+  retired?: boolean
 }
 
-export const CALENDAR_STYLES: CalendarStyle[] = [
+/** Every theme ever sold, including retired ones. Use this to look up a theme by id. */
+export const ALL_STYLES: CalendarStyle[] = [
   {
     id: 'mythical-quest',
     name: 'Mythical Quest',
@@ -236,6 +239,8 @@ export const CALENDAR_STYLES: CalendarStyle[] = [
     id: 'royal-portrait',
     name: 'Royal Portrait',
     description: 'Royalty through different historical eras',
+    // Too close to Renaissance Royals; retired so the picker shows one royal theme.
+    retired: true,
     accentColor: '#DAA520',
     preview: '/previews/royal-portrait-dog.jpg',
   },
@@ -542,6 +547,9 @@ export const CALENDAR_STYLES: CalendarStyle[] = [
     medium: 'oil',
   },
 ]
+
+/** The themes customers can choose from. */
+export const CALENDAR_STYLES: CalendarStyle[] = ALL_STYLES.filter((style) => !style.retired)
 
 // ---- Month themes ----
 

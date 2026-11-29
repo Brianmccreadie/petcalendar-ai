@@ -13,7 +13,7 @@ import { MONTH_NAMES, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { preparePhoto } from '@/lib/client/prepare-photo'
 import { rememberProject } from '@/lib/client/project-store'
 import { calendarSlots, useCalendar, type CalendarSlot } from '@/lib/client/use-calendar'
-import { LIMITS, PRICING, formatPrice } from '@/lib/config'
+import { LIMITS, PRICING, formatPrice, printTime } from '@/lib/config'
 import { styleById } from '@/lib/style-meta'
 import MissingProject from './MissingProject'
 import StepHeader from './StepHeader'
@@ -729,7 +729,7 @@ export default function ReviewStep() {
               </Link>
               <div className="flex items-center gap-4">
                 <p className="hidden text-sm font-semibold text-ink-soft sm:block">
-                  {allDone ? 'Free shipping · printed in 3–5 days' : 'Ordering unlocks when all 13 pages are ready'}
+                  {allDone ? `Printed in ${printTime()}` : 'Ordering unlocks when all 13 pages are ready'}
                 </p>
                 {allDone ? (
                   <Link href={`/checkout?p=${projectId}`} className="btn btn-primary">

@@ -57,8 +57,8 @@ export default function ProductDetails({ className = '', compact = false }: { cl
             </div>
           ))}
           <div>
-            <dt className="font-semibold leading-snug">{PRODUCT_SPECS.find((s) => s.label === 'Shipping')?.value ?? 'Free US shipping'}</dt>
-            <dd className="text-sm text-ink-soft">Printed in 3–5 business days, then shipped with tracking.</dd>
+            <dt className="font-semibold leading-snug">{PRODUCT_SPECS.find((s) => s.label === 'Shipping')?.value ?? 'US shipping'}</dt>
+            <dd className="text-sm text-ink-soft">Printed in 3–5 business days (up to 8 in the holidays), then shipped with tracking.</dd>
           </div>
         </dl>
       </div>

@@ -8,7 +8,7 @@ import GridPage from '@/components/calendar/GridPage'
 import WallCalendar from '@/components/calendar/WallCalendar'
 import Reveal from '@/components/Reveal'
 import { ArrowRight, Plus } from '@/components/icons'
-import { PRICING, PRODUCT_SPECS, SITE, defaultCalendarYear, formatPrice } from '@/lib/config'
+import { PRICING, PRODUCT_SPECS, SHIPPING, SITE, defaultCalendarYear, formatPrice } from '@/lib/config'
 import { SHOWCASE, SHOWCASE_PLACES } from '@/lib/showcase'
 import { CALENDAR_STYLES } from '@/lib/types'
 import Cutout from './Cutout'
@@ -58,6 +58,11 @@ export function MuralWorld() {
           <Cutout name="cherub" eager className={`right-[5%] top-[10%] ${size.md} max-sm:w-[26vw]`} depth={0.85} rotate={6} bob={6} delay={0.3} />
           <Cutout name="cherub2" eager className={`left-[29%] top-[8%] hidden ${size.sm} sm:block`} depth={0.5} rotate={-4} bob={7} delay={0.45} />
           <Cutout name="corgi" eager className={`right-[24%] top-[16%] hidden ${size.md} md:block`} depth={0.9} rotate={-6} bob={7} delay={0.5} />
+
+          {/* a few of the finished thing, drifting past */}
+          <Cutout name="calendar1" eager className="left-[21%] top-[66%] hidden w-[clamp(4.5rem,8vw,8.5rem)] lg:block" depth={0.6} rotate={-11} bob={8} delay={0.4} sizes="9vw" />
+          <Cutout name="calendar2" eager className="right-[19%] top-[67%] hidden w-[clamp(4.5rem,8vw,8.5rem)] md:block" depth={0.65} rotate={9} bob={9} delay={0.55} sizes="9vw" />
+          <Cutout name="calendar1" eager flip className="right-[31%] top-[7%] hidden w-[clamp(2.75rem,4.5vw,5rem)] lg:block" depth={0.3} rotate={14} bob={11} delay={0.7} sizes="5vw" />
 
           {/* behind the headline */}
           <Cutout
@@ -351,7 +356,7 @@ const included = [
   'Cover and twelve months of custom artwork',
   'Redo or revise any page, as often as you like',
   'Your pet’s name and every date typeset for print',
-  'Free US shipping with tracking',
+  'Tracked shipping to the US and Canada',
 ]
 
 export function CourtWorld() {
@@ -388,7 +393,7 @@ export function CourtWorld() {
                   <span className="text-[8rem] tracking-tight sm:text-[9.5rem]">{dollars}</span>
                   <span className="mt-3 text-4xl text-ink/70">.{cents}</span>
                 </p>
-                <p className="mt-2 text-ink/80">Shipping included · extra copies {formatPrice(PRICING.extraCopyCents)} each</p>
+                <p className="mt-2 text-ink/80">Plus shipping from {formatPrice(SHIPPING.standard.cents)} · extra copies {formatPrice(PRICING.extraCopyCents)} each</p>
               </div>
               <div className="mt-10">
                 <Link href="/create" className="btn btn-primary btn-lg w-full">

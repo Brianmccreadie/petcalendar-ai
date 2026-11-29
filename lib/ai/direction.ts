@@ -1,4 +1,4 @@
-import { CALENDAR_STYLES, type Medium } from '../types'
+import { ALL_STYLES, type Medium } from '../types'
 
 // ---------------------------------------------------------------------------
 // Art direction shared by every page: how each month is framed, and what the
@@ -49,11 +49,23 @@ const FACINGS = [
   'body side-on, head turned toward the camera',
 ]
 
+/**
+ * Classic bust portraits mixed into the painted royal theme, so a few months
+ * look like something from a portrait gallery. Each one faces a different way.
+ */
+const ROYAL_BUSTS: Record<number, string> = {
+  2: 'Classic bust portrait, head and shoulders only, filling most of the frame like a court painter\'s likeness. Head in three-quarter view turned to the left, eyes meeting the viewer. Crown or coronet and collar fully in frame. Behind: only a plain dark drape, softly lit — no room, no furniture.',
+  5: 'Classic bust portrait, head and chest, set against a painted sky of soft rose and gold cloud with nothing else behind. Head turned gently to the right, gaze lifted past the viewer, mouth relaxed. The crown and the top of the mantle fully in frame.',
+  10: 'Classic bust portrait in the Dutch manner, head and shoulders emerging from near-black shadow, lit from one side. Head almost full-face, tilted a little, eyes on the viewer. The ruff or collar frames the face. Nothing behind but darkness.',
+  12: 'Classic bust portrait, head and chest inside a painted oval of dark olive, like a portrait miniature made large. Head in profile-to-three-quarter view facing left, chin raised with great dignity. The crown and ermine collar fully in frame.',
+}
+
 export function shotDirection(pageType: 'cover' | 'month' | 'back', month: number | null, styleId: string): string {
   const isMonth = pageType === 'month' && Boolean(month)
   const offset = hash(styleId)
-  const shot = isMonth ? SHOTS[((month as number) - 1 + (offset % SHOTS.length)) % SHOTS.length] : COVER_SHOT
-  const facing = isMonth ? FACINGS[((month as number) - 1 + (offset % FACINGS.length)) % FACINGS.length] : null
+  const bust = isMonth && styleId === 'renaissance-royals' ? ROYAL_BUSTS[month as number] : undefined
+  const shot = bust ?? (isMonth ? SHOTS[((month as number) - 1 + (offset % SHOTS.length)) % SHOTS.length] : COVER_SHOT)
+  const facing = isMonth && !bust ? FACINGS[((month as number) - 1 + (offset % FACINGS.length)) % FACINGS.length] : null
   return [
     'POSE AND FRAMING — the most important instruction, it overrides the pose in the reference photos:',
     `Shot: ${shot}${facing ? ` Orientation: ${facing}.` : ''}`,
@@ -96,7 +108,7 @@ const MEDIUM_LOOK: Record<Exclude<Medium, 'photo'>, string> = {
 
 /** The look rules for a theme: photographic by default, or the theme's own medium. */
 export function lookRules(styleId?: string | null): string {
-  const medium = CALENDAR_STYLES.find((style) => style.id === styleId)?.medium
+  const medium = ALL_STYLES.find((style) => style.id === styleId)?.medium
   if (!medium || medium === 'photo') return LOOK_RULES
   return [
     `Look: the whole image is ${MEDIUM_LOOK[medium]}. It must be unmistakably that medium at a glance — never a photograph, never a realistic digital painting, and never a photographic animal placed into an illustrated background.`,
@@ -108,7 +120,7 @@ export function lookRules(styleId?: string | null): string {
 
 /** One line that leads the prompt for a painted or drawn theme, so the medium outranks the photographic reference. */
 export function mediumLead(styleId?: string | null): string | null {
-  const medium = CALENDAR_STYLES.find((style) => style.id === styleId)?.medium
+  const medium = ALL_STYLES.find((style) => style.id === styleId)?.medium
   if (!medium || medium === 'photo') return null
   return `MEDIUM — decides everything about how this image looks: ${MEDIUM_LOOK[medium]}. The reference photos show who the pet is; they do not set the style. Do not reproduce their photographic look.`
 }

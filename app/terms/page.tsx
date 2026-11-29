@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import LegalPage from '@/components/LegalPage'
-import { PRICING, SITE, formatPrice } from '@/lib/config'
+import { PRICING, SHIPPING, SHIP_TO, SITE, formatPrice } from '@/lib/config'
 
 export const metadata: Metadata = { title: 'Terms of Service', alternates: { canonical: '/terms' } }
 
@@ -36,14 +36,14 @@ export default function TermsPage() {
 
       <h2>Prices and payment</h2>
       <p>
-        The first calendar is {formatPrice(PRICING.firstCopyCents)} and each extra copy in the same order is {formatPrice(PRICING.extraCopyCents)}, with
-        shipping to US addresses included. Any sales tax is shown at checkout. Payment is taken by Stripe when you place the order.
+        The first calendar is {formatPrice(PRICING.firstCopyCents)} and each extra copy in the same order is {formatPrice(PRICING.extraCopyCents)}, plus
+        shipping to a US address: {formatPrice(SHIPPING.standard.cents)} standard or {formatPrice(SHIPPING.expedited.cents)} expedited per order. Shipping to Canada is {formatPrice(SHIP_TO.CA.rates.standard.cents)} standard or {formatPrice(SHIP_TO.CA.rates.expedited.cents)} expedited; prices are in US dollars and any import charges are the buyer’s. Any sales tax is shown at checkout. Payment is taken by Stripe when you place the order.
         Previews are free and there is no charge unless you order.
       </p>
 
       <h2>Printing and delivery</h2>
       <p>
-        Calendars are printed to order, usually within 3–5 business days, and then shipped with tracking. Delivery times are
+        Calendars are printed to order, usually within 3–5 business days (up to 8 in November and December), and then shipped with tracking. Delivery times are
         estimates and can be longer at busy times of year. Please check your shipping address at checkout; we cannot change it once
         printing has started.
       </p>

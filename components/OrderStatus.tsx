@@ -17,7 +17,7 @@ export interface PublicOrder {
 const stages = [
   { key: 'paid', label: 'Order received', detail: 'Payment confirmed. We’re preparing your print files.' },
   { key: 'submitted_to_lulu', label: 'Sent to the printer', detail: 'Your files are with the print shop.' },
-  { key: 'in_production', label: 'Printing', detail: 'Usually 3–5 business days.' },
+  { key: 'in_production', label: 'Printing', detail: 'Usually 3–5 business days, up to 8 in November and December.' },
   { key: 'shipped', label: 'Shipped', detail: 'On its way to you.' },
   { key: 'delivered', label: 'Delivered', detail: 'Hang it somewhere they can admire themselves.' },
 ]
