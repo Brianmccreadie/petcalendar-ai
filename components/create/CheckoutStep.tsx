@@ -10,7 +10,7 @@ import WallCalendar from '@/components/calendar/WallCalendar'
 import { ArrowLeft, Lock, Truck } from '@/components/icons'
 import { joinPetNames } from '@/lib/calendar/layout'
 import { calendarSlots, isCalendarComplete, useCalendar } from '@/lib/client/use-calendar'
-import { PRICING, SHIP_TO, formatPrice, orderTotalCents, type ShipCountry } from '@/lib/config'
+import { PRICING, SHIP_TO, christmasCutoff, formatPrice, printTime, orderTotalCents, type ShipCountry } from '@/lib/config'
 import { styleById } from '@/lib/style-meta'
 import MissingProject from './MissingProject'
 import StepHeader from './StepHeader'
@@ -189,6 +189,10 @@ export default function CheckoutStep() {
             </button>
           )}
 
+          {christmasCutoff(country) && !ordered && (
+            <p className="mt-3 rounded-2xl bg-gold/20 px-4 py-3 text-sm font-semibold">{christmasCutoff(country)}</p>
+          )}
+
           {error && (
             <p role="alert" className="mt-3 text-sm font-semibold text-signal">
               {error}
@@ -200,7 +204,7 @@ export default function CheckoutStep() {
               <Lock size={16} /> Payment and shipping address are handled by Stripe.
             </li>
             <li className="flex items-center gap-2">
-              <Truck size={16} /> Printed in 3–5 business days, then shipped with tracking.
+              <Truck size={16} /> Printed in {printTime()}, then shipped with tracking.
             </li>
           </ul>
         </div>

@@ -68,6 +68,25 @@ export const SHIP_TO = {
 } as const
 export type ShipCountry = keyof typeof SHIP_TO
 
+/** How long the printer takes; slower in the holiday rush. */
+export function printTime(now: Date = new Date()): string {
+  return now.getMonth() >= 10 ? '5–8 business days' : '3–5 business days'
+}
+
+/**
+ * Last safe order dates for Christmas, set conservatively from the printer's
+ * holiday turnaround plus transit. Returns null once both have passed.
+ */
+export function christmasCutoff(country: ShipCountry, now: Date = new Date()): string | null {
+  const year = now.getFullYear()
+  const [standard, expedited] = country === 'US' ? [2, 8] : [1, 4]
+  const day = now.getMonth() === 11 ? now.getDate() : now.getMonth() === 10 ? 0 : 99
+  if (day <= standard) return `Order by December ${standard} for delivery before Christmas ${year} (December ${expedited} with expedited shipping).`
+  if (day <= expedited) return `For delivery before Christmas ${year}, choose expedited shipping and order by December ${expedited}.`
+  if (day <= 25) return `Orders placed now will arrive after Christmas.`
+  return null
+}
+
 export const PRODUCT_SPECS = [
   { label: 'Size', value: '11 × 8.5 in, opens to 11 × 17 in' },
   { label: 'Paper', value: '100# coated, full colour' },

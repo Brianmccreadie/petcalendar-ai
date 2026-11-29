@@ -43,7 +43,7 @@ export default function TermsPage() {
 
       <h2>Printing and delivery</h2>
       <p>
-        Calendars are printed to order, usually within 3–5 business days, and then shipped with tracking. Delivery times are
+        Calendars are printed to order, usually within 3–5 business days (up to 8 in November and December), and then shipped with tracking. Delivery times are
         estimates and can be longer at busy times of year. Please check your shipping address at checkout; we cannot change it once
         printing has started.
       </p>

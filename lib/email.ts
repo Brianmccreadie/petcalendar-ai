@@ -1,4 +1,4 @@
-import { SITE, formatPrice } from './config'
+import { SITE, formatPrice, printTime } from './config'
 
 // Transactional email through Resend's REST API. Entirely optional: without
 // RESEND_API_KEY these functions log and return, so nothing else depends on it.
@@ -47,7 +47,7 @@ export async function sendOrderConfirmation(order: { id: string; email?: string 
     'Your pet calendar is going to print',
     layout(
       'Thank you — your calendar is going to print.',
-      `<p>We received your order (${copies}, ${formatPrice(order.amount_cents)}). Printing usually takes 3–5 business days, then it ships.</p>
+      `<p>We received your order (${copies}, ${formatPrice(order.amount_cents)}). Printing usually takes ${printTime()}, then it ships.</p>
        <p><a href="${orderStatusUrl(order.id)}" style="color:#c2410c">Track your order</a></p>
        <p>Questions? Just reply to this email.</p>`
     )
