@@ -1,11 +1,12 @@
 // Stitch ad: a viral pet clip, then a hard cut to our reply clip. Edited with HyperFrames (HTML → video).
 // No text or overlays, just the cut. Requires Node 22+ and FFmpeg.
 //
-//   npm run stitch -- --reel <viral.mp4> --ad <reply.mp4> [--voice <reply-voice.mp3>] [--name <name>]
+//   npm run stitch -- --reel <viral.mp4> --ad <reply.mp4> [--voice <reply-voice.mp3>] [--ambience <outdoors.mp3>] [--name <name>]
 //
 // --reel   the clip being replied to (plays first, with its own sound)
 // --ad     our reply (plays second)
-// --voice  optional sound for the reply, used in place of the reply clip's own sound
+// --voice     optional sound for the reply, used in place of the reply clip's own sound
+// --ambience  optional background sound played quietly under the reply (--ambience-volume, default 0.18)
 //
 // Output: ./stitch-out/<name>/index.html and ./stitch-out/<name>.mp4
 import { execFileSync } from 'child_process'
@@ -24,9 +25,11 @@ const arg = (flag) => {
 const reel = arg('--reel')
 const ad = arg('--ad')
 const voice = arg('--voice')
+const ambience = arg('--ambience')
+const ambienceVolume = Number(arg('--ambience-volume') || 0.18)
 const name = arg('--name') || 'stitch'
 if (!reel || !ad) {
-  console.error('Usage: npm run stitch -- --reel <viral.mp4> --ad <reply.mp4> [--voice <reply-voice.mp3>] [--name <name>]')
+  console.error('Usage: npm run stitch -- --reel <viral.mp4> --ad <reply.mp4> [--voice <reply-voice.mp3>] [--ambience <outdoors.mp3>] [--name <name>]')
   process.exit(1)
 }
 
@@ -48,6 +51,7 @@ picture(reel, path.join(assets, 'reel.mp4'))
 picture(ad, path.join(assets, 'ad.mp4'))
 sound(reel, path.join(assets, 'reel.wav'))
 sound(voice || ad, path.join(assets, 'ad.wav'))
+if (ambience) sound(ambience, path.join(assets, 'ambience.wav'))
 
 const reelLen = duration(path.join(assets, 'reel.mp4'))
 const adLen = duration(path.join(assets, 'ad.mp4'))
@@ -65,11 +69,12 @@ const html = `<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="stitch" data-start="0" data-duration="${t(total)}" data-width="${W}" data-height="${H}" data-fps="${FPS}">
+    <div id="root" data-composition-id="stitch" data-no-timeline data-start="0" data-duration="${t(total)}" data-width="${W}" data-height="${H}" data-fps="${FPS}">
       <video id="reel" class="clip" src="assets/reel.mp4" data-start="0" data-duration="${t(reelLen)}" data-track-index="0" muted playsinline></video>
       <video id="ad" class="clip" src="assets/ad.mp4" data-start="${t(reelLen)}" data-duration="${t(adLen)}" data-track-index="0" muted playsinline></video>
       <audio id="reel-sound" src="assets/reel.wav" data-start="0" data-duration="${t(reelLen)}" data-track-index="1" data-volume="1"></audio>
-      <audio id="ad-sound" src="assets/ad.wav" data-start="${t(reelLen)}" data-duration="${t(adLen)}" data-track-index="2" data-volume="1"></audio>
+      <audio id="ad-sound" src="assets/ad.wav" data-start="${t(reelLen)}" data-duration="${t(adLen)}" data-track-index="2" data-volume="1"></audio>${ambience ? `
+      <audio id="ad-ambience" src="assets/ambience.wav" data-start="${t(reelLen)}" data-duration="${t(adLen)}" data-track-index="3" data-volume="${ambienceVolume}"></audio>` : ''}
     </div>
   </body>
 </html>
