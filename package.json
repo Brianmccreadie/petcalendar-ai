@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "sample:print": "node scripts/sample-print.mjs",
     "render:reveal": "node scripts/render-reveal.mjs",
+    "stitch": "node scripts/stitch-ad.mjs",
     "previews": "node scripts/regenerate-previews.mjs",
     "sample:year": "node scripts/generate-sample-year.mjs",
     "brand:art": "node scripts/generate-brand-art.mjs",
