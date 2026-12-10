@@ -66,7 +66,7 @@ function seeded(seed: number): () => number {
  * the seed, so redoing a page keeps its idea while two calendars of the same
  * theme come out differently.
  */
-function shotPlan(seed: string): { shot: number; to: Side }[] {
+export function shotPlan(seed: string): { shot: number; to: Side }[] {
   const random = seeded(hash(seed))
   const order = SHOTS.map((_, i) => i)
   for (let i = order.length - 1; i > 0; i--) {
