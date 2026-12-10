@@ -51,14 +51,8 @@ export async function POST(request: Request) {
       images: [cover.cloudinary_url as string],
     })
     const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-      { quantity: 1, price_data: { currency: PRICING.currency, unit_amount: PRICING.firstCopyCents, product_data: product('') } },
+      { quantity, price_data: { currency: PRICING.currency, unit_amount: PRICING.firstCopyCents, product_data: product('') } },
     ]
-    if (quantity > 1) {
-      line_items.push({
-        quantity: quantity - 1,
-        price_data: { currency: PRICING.currency, unit_amount: PRICING.extraCopyCents, product_data: product(' (extra copy)') },
-      })
-    }
 
     const taxed = process.env.STRIPE_TAX_ENABLED === 'true'
     // Flat rate per order; the customer picks the speed on Stripe's page.

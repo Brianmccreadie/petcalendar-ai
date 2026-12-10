@@ -128,7 +128,7 @@ export default function CheckoutStep() {
           <div className="mt-6 flex items-center justify-between border-y border-rule py-4">
             <div>
               <p className="font-bold">Copies</p>
-              <p className="text-sm text-ink-soft">Extras are {formatPrice(PRICING.extraCopyCents)} each — good for grandparents.</p>
+              <p className="text-sm text-ink-soft">Each copy is {formatPrice(PRICING.firstCopyCents)}.</p>
             </div>
             <div className="flex items-center gap-1 rounded-full border-[1.5px] border-ink p-1">
               <button
@@ -174,17 +174,11 @@ export default function CheckoutStep() {
 
           <dl className="mt-4 space-y-2 text-[0.95rem]">
             <div className="flex justify-between">
-              <dt className="text-ink-soft">First calendar</dt>
-              <dd className="font-semibold">{formatPrice(PRICING.firstCopyCents)}</dd>
+              <dt className="text-ink-soft">
+                {quantity} {quantity === 1 ? 'calendar' : 'calendars'}
+              </dt>
+              <dd className="font-semibold">{formatPrice(quantity * PRICING.firstCopyCents)}</dd>
             </div>
-            {quantity > 1 && (
-              <div className="flex justify-between">
-                <dt className="text-ink-soft">
-                  {quantity - 1} extra {quantity - 1 === 1 ? 'copy' : 'copies'}
-                </dt>
-                <dd className="font-semibold">{formatPrice((quantity - 1) * PRICING.extraCopyCents)}</dd>
-              </div>
-            )}
             <div className="flex justify-between">
               <dt className="text-ink-soft">Shipping</dt>
               <dd className="font-semibold">from {formatPrice(SHIP_TO[country].rates.standard.cents)}</dd>

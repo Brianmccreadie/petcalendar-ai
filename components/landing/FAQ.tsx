@@ -30,8 +30,8 @@ export const faqs = [
     a: 'Printing takes 3–5 business days, or up to 8 in November and December. Expedited shipping speeds up delivery, not printing. Standard US shipping then takes another 5–7 business days, or you can choose expedited at checkout for 2–3. We ship to the US and Canada; Canadian orders take a little longer, and the date pages mark US holidays. You get a tracking link as soon as it leaves the printer.',
   },
   {
-    q: 'Can I order extra copies?',
-    a: `Yes — the first calendar is ${formatPrice(PRICING.firstCopyCents)} and additional copies of the same design are ${formatPrice(PRICING.extraCopyCents)} each. Choose the quantity at checkout.`,
+    q: 'Can I order more than one copy?',
+    a: `Yes. Every copy is ${formatPrice(PRICING.firstCopyCents)}. Choose how many you want at checkout.`,
   },
   {
     q: 'Do I need an account?',

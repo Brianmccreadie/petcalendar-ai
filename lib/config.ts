@@ -19,7 +19,6 @@ export const SITE = {
 
 export const PRICING = {
   firstCopyCents: 5499,
-  extraCopyCents: 2999,
   maxCopies: 10,
   currency: 'usd',
 }
@@ -101,7 +100,7 @@ export function formatPrice(cents: number): string {
 
 export function orderTotalCents(quantity: number): number {
   const q = Math.max(1, Math.min(PRICING.maxCopies, Math.floor(quantity) || 1))
-  return PRICING.firstCopyCents + (q - 1) * PRICING.extraCopyCents
+  return q * PRICING.firstCopyCents
 }
 
 /** Calendars made from September onward default to next year. */

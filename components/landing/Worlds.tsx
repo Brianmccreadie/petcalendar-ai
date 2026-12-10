@@ -393,7 +393,7 @@ export function CourtWorld() {
                   <span className="text-[8rem] tracking-tight sm:text-[9.5rem]">{dollars}</span>
                   <span className="mt-3 text-4xl text-ink/70">.{cents}</span>
                 </p>
-                <p className="mt-2 text-ink/80">Plus shipping from {formatPrice(SHIPPING.standard.cents)} · extra copies {formatPrice(PRICING.extraCopyCents)} each</p>
+                <p className="mt-2 text-ink/80">Plus shipping from {formatPrice(SHIPPING.standard.cents)}</p>
               </div>
               <div className="mt-10">
                 <Link href="/create" className="btn btn-primary btn-lg w-full">
