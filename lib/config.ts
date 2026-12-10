@@ -14,12 +14,11 @@ export const SITE = {
   legalAddress: process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || '',
   tagline: 'Your pet, starring in every month of the year.',
   description:
-    'Upload a few photos of your pet, pick from dozens of themes, and we turn them into a 12-month wall calendar — printed on heavyweight paper and shipped free.',
+    'Upload a few photos of your pet, pick from dozens of themes, and we turn them into a 12-month wall calendar — printed on heavyweight paper and shipped to your door.',
 }
 
 export const PRICING = {
-  firstCopyCents: 3999,
-  extraCopyCents: 2999,
+  firstCopyCents: 5499,
   maxCopies: 10,
   currency: 'usd',
 }
@@ -89,7 +88,7 @@ export function christmasCutoff(country: ShipCountry, now: Date = new Date()): s
 
 export const PRODUCT_SPECS = [
   { label: 'Size', value: '11 × 8.5 in, opens to 11 × 17 in' },
-  { label: 'Paper', value: '100# coated, full colour' },
+  { label: 'Paper', value: '100# coated, full color' },
   { label: 'Binding', value: 'Wire-O with hanging hole' },
   { label: 'Pages', value: 'Cover + 12 months' },
   { label: 'Shipping', value: `US from ${formatPrice(SHIPPING.standard.cents)}, Canada from ${formatPrice(SHIP_TO.CA.rates.standard.cents)}` },
@@ -101,7 +100,7 @@ export function formatPrice(cents: number): string {
 
 export function orderTotalCents(quantity: number): number {
   const q = Math.max(1, Math.min(PRICING.maxCopies, Math.floor(quantity) || 1))
-  return PRICING.firstCopyCents + (q - 1) * PRICING.extraCopyCents
+  return q * PRICING.firstCopyCents
 }
 
 /** Calendars made from September onward default to next year. */

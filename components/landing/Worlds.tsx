@@ -266,7 +266,7 @@ const anatomy = [
   ['Wire binding, hanging hole', 'Lies flat, flips cleanly, hangs on one nail.'],
   ['Your artwork, full page', 'One finished scene above every month, edge to edge.'],
   ['Real dates you can write in', 'Every day is a box with room for a note. US holidays are printed in, plus six pet days such as National Dog Day and National Cat Day.'],
-  ['Heavy coated paper', '100# stock in full colour, the weight of a good art print.'],
+  ['Heavy coated paper', '100# stock in full color, the weight of a good art print.'],
 ]
 
 export function AcademyWorld() {
@@ -393,7 +393,7 @@ export function CourtWorld() {
                   <span className="text-[8rem] tracking-tight sm:text-[9.5rem]">{dollars}</span>
                   <span className="mt-3 text-4xl text-ink/70">.{cents}</span>
                 </p>
-                <p className="mt-2 text-ink/80">Plus shipping from {formatPrice(SHIPPING.standard.cents)} · extra copies {formatPrice(PRICING.extraCopyCents)} each</p>
+                <p className="mt-2 text-ink/80">Plus shipping from {formatPrice(SHIPPING.standard.cents)}</p>
               </div>
               <div className="mt-10">
                 <Link href="/create" className="btn btn-primary btn-lg w-full">

@@ -4,7 +4,8 @@ import { SITE } from './config'
 // that failed, a printer rejection, a calendar that would not generate.
 //
 // Two optional channels, used together when both are set:
-//   ALERT_EMAIL        where to email alerts (needs RESEND_API_KEY; defaults to the support address)
+//   ALERT_EMAIL        where to email alerts, one address or several separated by commas
+//                      (needs RESEND_API_KEY; defaults to the support address)
 //   ALERT_WEBHOOK_URL  a Slack or Discord incoming-webhook URL
 //
 // Alerts never throw: a failed alert must not break an order.
@@ -47,7 +48,8 @@ export async function alertOwner(alert: Alert): Promise<void> {
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: process.env.EMAIL_FROM || `${SITE.name} <orders@${SITE.domain}>`,
-          to: process.env.ALERT_EMAIL || SITE.supportEmail,
+          // One address or several separated by commas.
+          to: (process.env.ALERT_EMAIL || SITE.supportEmail).split(',').map((address) => address.trim()).filter(Boolean),
           subject: `${SITE.name}: ${subject}`,
           html,
         }),

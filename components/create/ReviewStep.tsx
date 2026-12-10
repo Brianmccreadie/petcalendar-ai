@@ -7,8 +7,10 @@ import { useSearchParams } from 'next/navigation'
 import BackCover from '@/components/calendar/BackCover'
 import ProductDetails from '@/components/calendar/ProductDetails'
 import CoverTitle from '@/components/calendar/CoverTitle'
+import AccentPicker from '@/components/calendar/AccentPicker'
 import WallCalendar from '@/components/calendar/WallCalendar'
 import { ArrowLeft, ArrowRight, Check, Play, Refresh } from '@/components/icons'
+import { resolveAccent } from '@/lib/calendar/accents'
 import { MONTH_NAMES, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { preparePhoto } from '@/lib/client/prepare-photo'
 import { rememberProject } from '@/lib/client/project-store'
@@ -79,6 +81,8 @@ export default function ReviewStep() {
   const [versionState, setVersionState] = useState<{ pageId: string; list: Version[] } | null>(null)
   const [retrying, setRetrying] = useState(false)
   const [copied, setCopied] = useState(false)
+  // The colour just picked, shown at once while it saves; undefined = whatever is saved.
+  const [accentPick, setAccentPick] = useState<string | null | undefined>(undefined)
 
   const slots = useMemo(() => calendarSlots(data), [data])
 
@@ -97,6 +101,8 @@ export default function ReviewStep() {
   const names = joinPetNames(petNames.length ? petNames : [data?.project.pet_name ?? ''])
   const style = styleById(data?.project.style)
   const year = data?.project.start_year ?? new Date().getFullYear()
+  const chosenAccent = accentPick !== undefined ? accentPick : (data?.project.accent_color ?? null)
+  const accent = resolveAccent(chosenAccent, style?.accentColor)
 
   const done = slots.filter((s) => s.status === 'complete' && s.image_url).length
   const failed = slots.filter((s) => s.status === 'failed').length
@@ -252,6 +258,22 @@ export default function ReviewStep() {
     }
   }
 
+  async function chooseAccent(value: string | null) {
+    setAccentPick(value)
+    const res = await fetch('/api/project', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id: projectId, accent_color: value }),
+    }).catch(() => null)
+    if (!res?.ok) {
+      const body = await res?.json().catch(() => null)
+      setNotice(body?.error || 'Could not save the color. Please try again.')
+      setAccentPick(undefined)
+      return
+    }
+    await reload()
+  }
+
   async function retryFailed() {
     setRetrying(true)
     await fetch('/api/generate', {
@@ -344,7 +366,7 @@ export default function ReviewStep() {
                 className="mt-5"
                 month={slot.month_number ?? 1}
                 year={year}
-                accent={style?.accentColor}
+                accent={accent}
                 caption={`${names} · ${style?.name ?? ''}`}
                 imageUrl={slot.image_url}
                 imageAlt={`${slotLabel(slot)} artwork for ${names}`}
@@ -385,7 +407,7 @@ export default function ReviewStep() {
                   className="mt-3"
                   month={1}
                   year={year}
-                  accent={style?.accentColor}
+                  accent={accent}
                   caption={`${names} · ${style?.name ?? ''}`}
                   imageUrl={slots[1].image_url}
                   imageAlt={`January page of ${possessive(names)} calendar, open`}
@@ -401,6 +423,16 @@ export default function ReviewStep() {
                   </span>
                 </span>
               </button>
+            )}
+
+            {/* Picked here, once the pages exist, so the change is seen on the real calendar. */}
+            {data.project.status !== 'ordered' && slots[1]?.status === 'complete' && (
+              <div className="mt-8 border-t border-rule pt-5">
+                <AccentPicker value={chosenAccent} themeAccent={style?.accentColor} onChange={chooseAccent} />
+                <p className="mt-2 text-sm text-ink-soft">
+                  The year and the weekend dates are printed in this color on every month. Open any month to see it.
+                </p>
+              </div>
             )}
 
             <ProductDetails className="mt-8" />

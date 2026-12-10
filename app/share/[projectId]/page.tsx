@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import CopyLinkButton from '@/components/CopyLinkButton'
 import CalendarFlipbook from '@/components/calendar/CalendarFlipbook'
 import { ArrowRight, Play } from '@/components/icons'
+import { resolveAccent } from '@/lib/calendar/accents'
 import { coverTitle, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { styleById } from '@/lib/style-meta'
 import { createAdminSupabaseClient } from '@/lib/supabase-admin'
@@ -20,7 +21,7 @@ const loadCalendar = cache(async (token: string) => {
   if (!projectId) return null
   const supabase = createAdminSupabaseClient()
   const [{ data: project }, { data: pets }, { data: pages }, { data: photos }] = await Promise.all([
-    supabase.from('projects').select('id, style, start_year, pet_name, pet_type').eq('id', projectId).maybeSingle(),
+    supabase.from('projects').select('id, style, start_year, pet_name, pet_type, accent_color').eq('id', projectId).maybeSingle(),
     supabase.from('pets').select('name').eq('project_id', projectId).order('sort_order'),
     supabase.from('calendar_pages').select('page_type, month_number, cloudinary_url, status').eq('project_id', projectId).eq('status', 'complete'),
     supabase.from('pet_photos').select('id, cloudinary_url, created_at').eq('project_id', projectId).order('created_at').limit(6),
@@ -84,7 +85,7 @@ export default async function SharePage(props: PageProps<'/share/[projectId]'>) 
               petType={project.pet_type}
               styleName={style?.name ?? ''}
               year={project.start_year}
-              accent={style?.accentColor}
+              accent={resolveAccent(project.accent_color, style?.accentColor)}
               caption={`${who} · ${style?.name ?? ''}`}
               cover={calendar.cover as string}
               months={calendar.months as string[]}

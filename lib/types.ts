@@ -92,6 +92,8 @@ export interface Project {
   multi_pet_mode: MultiPetMode
   start_month: number
   start_year: number
+  /** The customer's colour for the dates page; empty means the theme's own. */
+  accent_color?: string | null
   created_at: string
   updated_at: string
 }
@@ -465,6 +467,8 @@ export const ALL_STYLES: CalendarStyle[] = [
     id: 'nap-champion',
     name: 'Nap Champion',
     description: 'Sleeping in elaborate cozy places',
+    // Every month is the pet asleep, so the twelve pages look alike; retired.
+    retired: true,
     accentColor: '#B0C4DE',
     preview: '/previews/nap-champion-dog.jpg',
   },

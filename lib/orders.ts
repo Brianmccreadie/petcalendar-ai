@@ -1,6 +1,7 @@
 import { alertOwner } from './alerts'
 import { orderStatusUrl } from './email'
 import type Stripe from 'stripe'
+import { resolveAccent } from './calendar/accents'
 import { joinPetNames } from './calendar/layout'
 import { sendOrderConfirmation } from './email'
 import { loadProjectContext } from './generation'
@@ -145,7 +146,7 @@ export async function fulfilOrder(orderId: string, options: { rebuild?: boolean;
       const input = {
         petNames: pets.length ? pets.map((p) => p.pet.name) : [project.pet_name || 'Your Pet'],
         styleName: style?.name ?? 'Custom',
-        accentColor: style?.accentColor ?? '#86672a',
+        accentColor: resolveAccent(project.accent_color, style?.accentColor) ?? '#86672a',
         year: project.start_year,
         petType: new Set(pets.map((p) => p.pet.pet_type)).size === 1 ? pets[0].pet.pet_type : 'other',
         cover: await load(cover!),

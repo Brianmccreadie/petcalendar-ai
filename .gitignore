@@ -43,4 +43,5 @@ next-env.d.ts
 supabase/.temp
 sample-print/
 reveal-out/
+stitch-out/
 scripts/.previews-done.json

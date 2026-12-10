@@ -13,6 +13,8 @@ async function send(to: string, subject: string, html: string): Promise<void> {
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || `${SITE.name} <orders@epicpetcalendars.com>`,
         to,
+        // "Just reply to this email" must reach the support inbox, not the sending address.
+        reply_to: SITE.supportEmail,
         subject,
         html,
       }),

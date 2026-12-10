@@ -4,7 +4,7 @@ const DETAILS = [
   ['Opens to 11 × 17 in', 'Each month is two pages: your artwork on top, the dates underneath.'],
   ['11 × 8.5 in closed', 'US Letter, landscape. Fits a standard envelope-sized mailer.'],
   ['Wire-O binding with a hanging hole', 'Lies flat, flips cleanly and hangs on one nail.'],
-  ['100# coated paper, full colour', 'Heavy, smooth stock, the weight of a good art print.'],
+  ['100# coated paper, full color', 'Heavy, smooth stock, the weight of a good art print.'],
   ['28 pages', 'Front cover, twelve artwork pages, twelve date pages, back cover.'],
 ] as const
 
