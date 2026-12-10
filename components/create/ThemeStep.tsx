@@ -45,6 +45,16 @@ export default function ThemeStep() {
   const who = names.length ? joinPetNames(names) : 'your pet'
   const selectedStyle = styleById(selected)
 
+  // Picks one theme at random and brings it into view, so the customer sees what they got.
+  function pickForMe() {
+    const others = CALENDAR_STYLES.filter((s) => s.id !== selected)
+    const pick = others[Math.floor(Math.random() * others.length)]
+    setCategory('all')
+    setQuery('')
+    setSelected(pick.id)
+    setTimeout(() => document.getElementById(`theme-${pick.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+  }
+
   async function handleGenerate() {
     if (!selected || submitting) return
     setSubmitting(true)
@@ -86,10 +96,15 @@ export default function ThemeStep() {
             </button>
           ))}
         </div>
-        <label className="relative block lg:w-72">
-          <span className="sr-only">Search themes</span>
-          <input type="search" className="field !rounded-full !py-2.5" placeholder="Search themes…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
+        <div className="flex items-center gap-3">
+          <button type="button" className="btn btn-quiet btn-sm shrink-0" onClick={pickForMe}>
+            Pick a theme for me
+          </button>
+          <label className="relative block flex-1 lg:w-72 lg:flex-none">
+            <span className="sr-only">Search themes</span>
+            <input type="search" className="field !rounded-full !py-2.5" placeholder="Search themes…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+        </div>
       </div>
 
       {styles.length === 0 ? (
@@ -99,7 +114,7 @@ export default function ThemeStep() {
           {styles.map((style) => {
             const active = selected === style.id
             return (
-              <li key={style.id}>
+              <li key={style.id} id={`theme-${style.id}`}>
                 <button
                   type="button"
                   role="radio"
