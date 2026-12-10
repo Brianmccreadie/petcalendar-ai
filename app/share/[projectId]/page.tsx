@@ -10,7 +10,7 @@ import { resolveAccent } from '@/lib/calendar/accents'
 import { coverTitle, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { styleById } from '@/lib/style-meta'
 import { createAdminSupabaseClient } from '@/lib/supabase-admin'
-import { resolveSharedProject, shareToken } from '@/lib/share'
+import { resolveSharedProject } from '@/lib/share'
 
 export const dynamic = 'force-dynamic'
 

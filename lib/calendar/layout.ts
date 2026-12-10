@@ -1,4 +1,4 @@
-// Pure calendar maths shared by the on-screen preview (SVG), the printed PDF
+// Pure calendar maths shared by the on-screen preview (SVG) and the printed PDF,
 // so they always agree.
 
 export const MONTH_NAMES = [
