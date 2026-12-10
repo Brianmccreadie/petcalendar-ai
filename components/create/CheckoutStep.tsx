@@ -6,8 +6,10 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import CoverTitle from '@/components/calendar/CoverTitle'
 import ProductDetails from '@/components/calendar/ProductDetails'
+import AccentPicker from '@/components/calendar/AccentPicker'
 import WallCalendar from '@/components/calendar/WallCalendar'
 import { ArrowLeft, Lock, Truck } from '@/components/icons'
+import { resolveAccent } from '@/lib/calendar/accents'
 import { joinPetNames } from '@/lib/calendar/layout'
 import { calendarSlots, isCalendarComplete, useCalendar } from '@/lib/client/use-calendar'
 import { PRICING, SHIP_TO, christmasCutoff, formatPrice, printTime, orderTotalCents, type ShipCountry } from '@/lib/config'
@@ -17,7 +19,8 @@ import StepHeader from './StepHeader'
 
 export default function CheckoutStep() {
   const projectId = useSearchParams().get('p')
-  const { data, state } = useCalendar(projectId, 5000)
+  const { data, state, reload } = useCalendar(projectId, 5000)
+  const [accentPick, setAccentPick] = useState<string | null | undefined>(undefined)
   const [quantity, setQuantity] = useState(1)
   const [submitting, setSubmitting] = useState(false)
   const [country, setCountry] = useState<ShipCountry>('US')
@@ -41,6 +44,23 @@ export default function CheckoutStep() {
   const complete = isCalendarComplete(data)
   const ordered = data.project.status === 'ordered'
   const total = orderTotalCents(quantity)
+  const chosenAccent = accentPick !== undefined ? accentPick : (data.project.accent_color ?? null)
+  const accent = resolveAccent(chosenAccent, style?.accentColor)
+
+  async function chooseAccent(value: string | null) {
+    setAccentPick(value)
+    const res = await fetch('/api/project', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id: projectId, accent_color: value }),
+    }).catch(() => null)
+    if (!res?.ok) {
+      setError('Could not save the color. Please try again.')
+      setAccentPick(undefined)
+      return
+    }
+    await reload()
+  }
 
   async function pay() {
     setSubmitting(true)
@@ -89,10 +109,11 @@ export default function CheckoutStep() {
                 imageAlt={`January page of ${names}’s calendar`}
                 month={1}
                 year={data.project.start_year}
-                accent={style?.accentColor}
+                accent={accent}
                 caption={`${names} · ${style?.name ?? ''}`}
               />
               <p className="mt-3 text-center text-sm text-ink-soft">Every month looks like this: artwork on top, dates underneath.</p>
+              {!ordered && <AccentPicker className="mt-5" value={chosenAccent} themeAccent={style?.accentColor} onChange={chooseAccent} disabled={submitting} />}
             </div>
           )}
           <ProductDetails className="mt-8" />

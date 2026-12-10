@@ -1,6 +1,6 @@
 # PetCalendar.ai
 
-Custom wall calendars starring your pet. A visitor uploads a few photos, picks one of 50 themes, reviews
+Custom wall calendars starring your pet. A visitor uploads a few photos, picks one of 49 themes, reviews
 an AI-generated cover + twelve months, and orders a printed 11 × 8.5 in Wire-O calendar.
 
 **Stack:** Next.js 16 (App Router) · Tailwind 4 · Supabase (Postgres + Storage) · GPT Image / Gemini image models ·
@@ -21,7 +21,7 @@ No accounts. A project id (UUID) in the URL identifies a calendar; the browser r
 | Concern | Where |
 | --- | --- |
 | Image generation (providers, retries, model fallback) | `lib/ai/` |
-| Scene prompts for 50 themes × 12 months | `lib/prompts.ts` |
+| Scene prompts for the themes × 12 months | `lib/prompts.ts` |
 | Generation pipeline, redo / revise | `lib/generation.ts` |
 | Calendar maths + page geometry (shared by screen, print and video) | `lib/calendar/layout.ts` |
 | On-screen typeset pages (SVG) | `components/calendar/` |

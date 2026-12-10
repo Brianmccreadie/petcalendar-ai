@@ -23,6 +23,8 @@ export interface CalendarData {
     multi_pet_mode: MultiPetMode
     pet_name: string | null
     pet_type: PetType
+    /** The customer's colour for the dates page; null means the theme's own. */
+    accent_color?: string | null
     created_at: string
   }
   pets: { id: string; name: string; pet_type: PetType }[]

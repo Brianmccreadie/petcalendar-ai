@@ -6,27 +6,41 @@ import { ALL_STYLES, type Medium } from '../types'
 // the pet standing square to camera in a glowing sunset, twelve times over.
 // ---------------------------------------------------------------------------
 
+type Side = 'left' | 'right'
+
 /**
  * One shot per page. A calendar reads like a photo essay when the framing
  * changes from month to month: wide, close, action, rest, from behind…
+ *
+ * Every shot is told which way the pet faces. Left to itself the model puts
+ * the body on the left and the head on the right, month after month.
  */
-const SHOTS = [
-  'Wide environmental shot. The pet is small in the frame (about a quarter of its height), placed off-centre in the lower third, walking into the scene and seen from the side. The place is the star.',
-  'Intimate close-up, head and shoulders only, shallow depth of field. Head slightly tilted, eyes on something outside the frame. Background soft and simple.',
-  'Action shot. The pet is caught mid-movement — running, leaping or bounding through the scene — body stretched, ears and fur moving, a little motion blur behind it.',
-  'Quiet profile. The pet sits or perches side-on to the camera, gazing at the main feature of the scene rather than at us. Medium-wide framing.',
-  'At rest. The pet lies down, sprawled or curled, completely relaxed, with the camera down at its eye level and foreground detail soft in front of the lens.',
-  'Play. The pet is interacting with something in the scene — pawing, carrying, nudging or pouncing on a prop — captured candidly, mid-gesture, not posed.',
-  'From behind. The camera is over the pet’s shoulder as it looks out over the scene; its head is turned just enough to show part of its face.',
-  'Low angle. The camera is near the ground looking up at the pet standing on something raised, sky or ceiling behind it. Confident, a little heroic, three-quarter view.',
-  'Curiosity. The pet is investigating something — nose down, sniffing or peering at an object — photographed from slightly above, unaware of the camera.',
-  'Passing through. The pet crosses the frame on a diagonal, moving away from the camera, glancing back over its shoulder. Medium-wide, with depth leading into the scene.',
-  'Cosy medium shot. The pet is settled close to a prop from the scene, eyes soft or half closed, perhaps mid-yawn. Warm and unhurried.',
-  'Joy. The pet looks up, mouth open, reacting to something above or falling around it, or is caught mid-shake. Medium-wide, lively, slightly off-balance.',
+const SHOTS: ((to: Side, from: Side) => string)[] = [
+  (to, from) => `Wide environmental shot. The pet is small in the frame (about a quarter of its height), low in the ${from} third of the picture, walking into the scene toward the ${to}, seen side-on. The place is the star.`,
+  (to) => `Intimate close-up, head and shoulders only, filling most of the frame, shallow depth of field. The head is turned so the nose points toward the ${to} edge of the picture, eyes on something outside the frame on that side. Background soft and simple.`,
+  (to, from) => `Action shot. The pet is caught mid-movement, running, leaping or bounding across the frame from ${from} to ${to}: body stretched out, nose leading toward the ${to} edge, ears and fur moving, a little motion blur behind it.`,
+  (to) => `Quiet profile. The pet sits or perches in true profile, nose pointing toward the ${to} edge of the picture, gazing at the main feature of the scene, which is on the ${to} side, rather than at us. Medium-wide framing.`,
+  (to, from) => `At rest, but awake and watching. The pet lies stretched out with its head at the ${to} side of the frame and its hindquarters toward the ${from}, chin up, eyes following something in the scene. Camera down at its eye level, foreground detail soft in front of the lens.`,
+  (to) => `Play. The pet is interacting with something in the scene that sits on the ${to} side of the frame, body turned toward it: pawing, carrying, nudging or pouncing on it, captured candidly, mid-gesture, not posed.`,
+  (to, from) => `From behind. The camera is behind the pet, which sits in the ${from} third of the frame with its back to us, looking out over the scene; its head is turned toward the ${to} just enough to show part of its face.`,
+  (to) => `Low angle. The camera is near the ground looking up at the pet standing on something raised, sky or ceiling behind it. Its chest and head are turned toward the ${to} edge of the picture. Confident, a little heroic.`,
+  (to) => `Curiosity. The pet is exploring: nose down, sniffing or peering at an object on the ${to} side of the frame, body stretched toward it, photographed from slightly above, unaware of the camera.`,
+  (to) => `Passing through. The pet walks away from the camera on a diagonal toward the far ${to} of the scene, glancing back over its shoulder. Medium-wide, with depth leading into the scene.`,
+  () => 'Head-on. The pet comes straight toward the camera, mid-stride, centred and symmetrical, looking right into the lens: neither its left nor its right side is shown. Camera low, at its chest height. Medium shot.',
+  (to) => `Joy. The pet looks up toward the upper ${to} corner of the picture, mouth open, reacting to something above or falling around it, or is caught mid-shake. Medium-wide, lively, slightly off-balance.`,
 ]
+/** The one shot that faces the camera, so it carries no left or right. */
+const HEAD_ON = 10
 
-const COVER_SHOT =
-  'Cover portrait. The pet sits or stands facing the camera in the horizontal centre of the frame, occupying roughly the middle third, at its eye level. Keep the left third and the right third of the frame at mid-height calm and uncluttered — soft background only, no faces, props or busy detail — because the name and the year are set there. Keep the bottom-right corner simple too.'
+// The name is printed in large letters across the left third of the cover and
+// the year across the right third, at mid-height (COVER_PAGE in
+// lib/calendar/layout.ts). The pet's face must never be under either.
+const COVER_SHOT = [
+  'Cover portrait. The pet sits or stands upright, facing the camera, exactly in the horizontal centre of the picture, in a tall and narrow pose at its eye level.',
+  'Its whole head, with its face and ears, fits inside the middle third of the picture\'s width, in the upper-middle of the frame. Nothing of its head, face or ears reaches into the left third or the right third.',
+  'Why: the pet\'s name is printed in large letters across the left third and the year across the right third, at mid-height. A face under that lettering ruins the cover. Keep those two side areas calm and uncluttered: soft background only, no faces, props or busy detail. Keep the bottom-right corner simple too.',
+  'This placement overrides the scene brief. If the brief has the pet lying down, sleeping, stretched out sideways, leaning on something to one side, or anywhere off-centre, keep the costume, the props and the setting but sit or stand the pet upright in the centre instead. With several pets, group them close together in the centre, one behind or above another rather than side by side.',
+].join(' ')
 
 function hash(text: string): number {
   let h = 0
@@ -34,20 +48,35 @@ function hash(text: string): number {
   return h
 }
 
+/** Small seeded random generator, so one calendar always gets the same plan. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 /**
- * Framing for a page. Deterministic, so a redo keeps the same idea, and offset
- * per theme so two themes don't share the same month-by-month sequence.
+ * The twelve months' shots for one calendar: every shot used once, in an order
+ * of its own, and the pet facing left and right on alternate months. Fixed by
+ * the seed, so redoing a page keeps its idea while two calendars of the same
+ * theme come out differently.
  */
-/** Which way the body points. Cycled on a different period from SHOTS so neighbouring months never match. */
-const FACINGS = [
-  'body pointing to the left of the frame',
-  'body pointing to the right of the frame',
-  'body angled three-quarters toward the camera',
-  'body angled away from the camera, head turned back',
-  'seen from slightly above',
-  'seen from low down, near ground level',
-  'body side-on, head turned toward the camera',
-]
+function shotPlan(seed: string): { shot: number; to: Side }[] {
+  const random = seeded(hash(seed))
+  const order = SHOTS.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  const first: Side = random() < 0.5 ? 'left' : 'right'
+  const other: Side = first === 'left' ? 'right' : 'left'
+  return order.map((shot, i) => ({ shot, to: i % 2 === 0 ? first : other }))
+}
 
 /**
  * Classic bust portraits mixed into the painted royal theme, so a few months
@@ -60,19 +89,26 @@ const ROYAL_BUSTS: Record<number, string> = {
   12: 'Classic bust portrait, head and chest inside a painted oval of dark olive, like a portrait miniature made large. Head in profile-to-three-quarter view facing left, chin raised with great dignity. The crown and ermine collar fully in frame.',
 }
 
-export function shotDirection(pageType: 'cover' | 'month' | 'back', month: number | null, styleId: string): string {
+export function shotDirection(pageType: 'cover' | 'month' | 'back', month: number | null, styleId: string, seed = ''): string {
   const isMonth = pageType === 'month' && Boolean(month)
-  const offset = hash(styleId)
   const bust = isMonth && styleId === 'renaissance-royals' ? ROYAL_BUSTS[month as number] : undefined
-  const shot = bust ?? (isMonth ? SHOTS[((month as number) - 1 + (offset % SHOTS.length)) % SHOTS.length] : COVER_SHOT)
-  const facing = isMonth && !bust ? FACINGS[((month as number) - 1 + (offset % FACINGS.length)) % FACINGS.length] : null
+  const planned = isMonth && !bust ? shotPlan(`${styleId}:${seed}`)[(month as number) - 1] : null
+  const from: Side = planned?.to === 'left' ? 'right' : 'left'
+  const shot = bust ?? (planned ? SHOTS[planned.shot](planned.to, from) : COVER_SHOT)
+  const facing =
+    planned && planned.shot !== HEAD_ON
+      ? `Which way it faces (must be obeyed; check it before finishing): the pet's nose points toward the ${planned.to.toUpperCase()} edge of the picture and its tail end is toward the ${from.toUpperCase()} edge. The months before and after this one face the other way, so a pet facing ${from} here is wrong.`
+      : null
   return [
     'POSE AND FRAMING — the most important instruction, it overrides the pose in the reference photos:',
-    `Shot: ${shot}${facing ? ` Orientation: ${facing}.` : ''}`,
+    `Shot: ${shot}`,
+    facing,
     'The reference photos are an identity sheet only. They tell you who this animal is — its colours, markings, face and build — and nothing about how it should stand. Draw the animal afresh in this new pose, from this new camera angle, with a new expression. Do not copy, trace or paste the pose, body angle, head direction or crop from any reference photo; a page where the pet stands exactly as it does in the reference is wrong.',
-    'This is one page of a twelve-month calendar in which every month must show a visibly different pose, distance and angle, like a photographer following the same pet through a day of exploring.',
-    'If the scene brief already describes a specific action, keep that action and apply this framing to it. Adapt naturally to the species — a bird perches or flies, a fish swims, a reptile basks, climbs or crawls, a small animal burrows or stands up to sniff — and, with several pets, to the group.',
-  ].join('\n')
+    'This is one page of a twelve-month calendar in which every month must show a visibly different pose, distance and angle, like a photographer following the same pet through a day of exploring the place: it moves around the scene, looks at things, sniffs them, climbs on them and plays with them.',
+    'If the scene brief already describes a specific action, keep that action and apply this framing and this direction to it. Adapt naturally to the species — a bird perches or flies, a fish swims, a reptile basks, climbs or crawls, a small animal burrows or stands up to sniff — and, with several pets, to the group.',
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 /** The overall look: a real photograph, not the default glossy AI render. */

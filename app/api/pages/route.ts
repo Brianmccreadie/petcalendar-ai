@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const [{ data: project }, { data: pets }, { data: pageRows, error }, { data: versions }, { data: photoRows }] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, style, status, start_year, multi_pet_mode, pet_name, pet_type, created_at, updated_at')
+      .select('id, style, status, start_year, multi_pet_mode, pet_name, pet_type, accent_color, created_at, updated_at')
       .eq('id', projectId)
       .maybeSingle(),
     supabase.from('pets').select('id, name, pet_type, sort_order').eq('project_id', projectId).order('sort_order'),

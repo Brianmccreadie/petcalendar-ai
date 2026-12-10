@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS projects (
   start_month INTEGER NOT NULL DEFAULT 1,
   start_year INTEGER NOT NULL DEFAULT 2027,
   client_hash TEXT, -- salted hash of the visitor's IP, used to cap free previews
+  accent_color TEXT, -- the customer's colour for the dates page; empty = the theme's own
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

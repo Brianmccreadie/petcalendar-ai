@@ -259,7 +259,7 @@ export async function generateCalendar(projectId: string, options: { onlyIncompl
           .update({ status: 'generating', generation_attempts: (page.generation_attempts ?? 0) + 1, updated_at: now() })
           .eq('id', page.id)
         const references = await collectReferences(plan.subjects, plan.month ?? 0, cache)
-        const prompt = buildScenePrompt(plan.scene, plan.subjects.map(toSubject), shotDirection(plan.pageType, plan.month, style), style)
+        const prompt = buildScenePrompt(plan.scene, plan.subjects.map(toSubject), shotDirection(plan.pageType, plan.month, style, projectId), style)
         await renderAndStore(page, prompt, references, null)
       } catch (error) {
         console.error(`[generate] page ${page.page_type}/${page.month_number ?? '-'} failed:`, error)
@@ -358,7 +358,7 @@ export async function regeneratePage(
       prompt = buildScenePrompt(
         scene,
         cast.map(toSubject),
-        shotDirection(page.page_type, page.month_number, ctx.project.style),
+        shotDirection(page.page_type, page.month_number, ctx.project.style, page.project_id),
         ctx.project.style
       )
     }
