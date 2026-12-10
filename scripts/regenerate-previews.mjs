@@ -68,6 +68,9 @@ const REAL = {
   'cottage-core-dog.jpg': 'phoebe',
 }
 
+// Thumbnails that are a page from a real customer calendar, chosen by hand. The script never redraws them.
+const KEEP = new Set(['mythical-quest-dog.jpg'])
+
 // Shots that make a good thumbnail: the pet is large enough and its face shows.
 // Left out: the wide shot (pet small), from behind and walking away.
 const GOOD_SHOTS = [2, 5, 1, 7, 11, 8, 3, 10, 4]
@@ -113,7 +116,7 @@ if (planOnly) {
   process.exit(0)
 }
 
-const todo = jobs.filter((job) => force || !done.has(job.file))
+const todo = jobs.filter((job) => !KEEP.has(job.file) && (force || !done.has(job.file)))
 console.log(`${todo.length} images to generate with ${JSON.stringify(ai.describeImageConfig())}, ${concurrency} at a time`)
 let finished = 0
 const failures = []

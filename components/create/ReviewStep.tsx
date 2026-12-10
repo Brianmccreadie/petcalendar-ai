@@ -9,7 +9,7 @@ import ProductDetails from '@/components/calendar/ProductDetails'
 import CoverTitle from '@/components/calendar/CoverTitle'
 import AccentPicker from '@/components/calendar/AccentPicker'
 import WallCalendar from '@/components/calendar/WallCalendar'
-import { ArrowLeft, ArrowRight, Check, Play, Refresh } from '@/components/icons'
+import { ArrowLeft, ArrowRight, Check, Refresh } from '@/components/icons'
 import { resolveAccent } from '@/lib/calendar/accents'
 import { MONTH_NAMES, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { preparePhoto } from '@/lib/client/prepare-photo'
@@ -731,17 +731,6 @@ export default function ReviewStep() {
             </div>
           )}
 
-          {allDone && (
-            <Link href={`/reveal/${data.share_token ?? projectId}`} className="card flex items-center gap-4 p-4 transition-colors hover:border-ink">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold">
-                <Play size={18} />
-              </span>
-              <span>
-                <span className="block font-bold">Watch the film</span>
-                <span className="block text-sm text-ink-soft">A short film: your photos, then the whole year.</span>
-              </span>
-            </Link>
-          )}
         </aside>
       </div>
 

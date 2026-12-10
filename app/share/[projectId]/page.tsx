@@ -5,7 +5,7 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import CopyLinkButton from '@/components/CopyLinkButton'
 import CalendarFlipbook from '@/components/calendar/CalendarFlipbook'
-import { ArrowRight, Play } from '@/components/icons'
+import { ArrowRight } from '@/components/icons'
 import { resolveAccent } from '@/lib/calendar/accents'
 import { coverTitle, joinPetNames, possessive } from '@/lib/calendar/layout'
 import { styleById } from '@/lib/style-meta'
@@ -15,7 +15,7 @@ import { resolveSharedProject, shareToken } from '@/lib/share'
 export const dynamic = 'force-dynamic'
 
 // A public, interactive mock-up of one finished calendar. The link is the
-// project's unguessable id, the same as the review page and the reveal film.
+// project's unguessable id, the same as the review page.
 const loadCalendar = cache(async (token: string) => {
   const projectId = resolveSharedProject(token)
   if (!projectId) return null
@@ -119,11 +119,6 @@ export default async function SharePage(props: PageProps<'/share/[projectId]'>) 
             <Link href="/create" className="btn btn-light">
               Make your calendar <ArrowRight size={18} />
             </Link>
-            {calendar.finished && (
-              <Link href={`/reveal/${shareToken(project.id)}`} className="btn btn-outline">
-                <Play size={14} /> Watch the film
-              </Link>
-            )}
           </div>
         </section>
       </div>

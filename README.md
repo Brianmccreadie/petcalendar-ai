@@ -26,7 +26,6 @@ No accounts. A project id (UUID) in the URL identifies a calendar; the browser r
 | Calendar maths + page geometry (shared by screen, print and video) | `lib/calendar/layout.ts` |
 | On-screen typeset pages (SVG) | `components/calendar/` |
 | Print-ready PDFs | `lib/print/pdf.ts` |
-| Reveal film (HyperFrames composition) | `lib/reveal/composition.ts` |
 | Orders, fulfilment, Lulu | `lib/orders.ts`, `lib/lulu.ts` |
 | Prices, limits, product copy | `lib/config.ts` |
 
@@ -95,18 +94,6 @@ If Lulu submission fails, the order stays `paid` with `fulfilment_error` set and
 curl -X POST $APP_URL/api/admin/fulfil -H "Authorization: Bearer $ADMIN_SECRET" \
   -H "Content-Type: application/json" -d '{"order_id":"<uuid>"}'
 ```
-
-## Reveal film (HyperFrames)
-
-Each finished calendar has a short flip-through film at `/reveal/[projectId]`: an HTML + GSAP composition played by
-`<hyperframes-player>`. The same composition renders to MP4 with the HyperFrames CLI (Node 22+, FFmpeg):
-
-```bash
-npm run render:reveal -- --sample          # bundled images → reveal-out/sample.mp4
-APP_URL=https://… npm run render:reveal -- <projectId>
-```
-
-Rendering needs headless Chrome + FFmpeg, so it runs on a workstation or worker, not in a serverless function.
 
 ## Scripts
 

@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     '/api/**': ['./lib/print/fonts/**', './node_modules/sharp/**', './node_modules/@img/**'],
   },
   serverExternalPackages: ['sharp'],
+  // The flip-through film was removed; old links to it open the shared calendar instead.
+  async redirects() {
+    return [{ source: '/reveal/:id', destination: '/share/:id', permanent: false }]
+  },
   async headers() {
     return [
       {
