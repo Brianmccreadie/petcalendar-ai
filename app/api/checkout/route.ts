@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { jsonError, readJson } from '@/lib/api'
+import { alertOwner } from '@/lib/alerts'
 import { joinPetNames } from '@/lib/calendar/layout'
 import { PRICING, SHIP_TO, SITE, type ShipCountry } from '@/lib/config'
 import { ordersTableReady } from '@/lib/readiness'
@@ -50,39 +51,63 @@ export async function POST(request: Request) {
       description: `${style?.name ?? 'Custom'} theme · 11 × 8.5 in, Wire-O bound`,
       images: [cover.cloudinary_url as string],
     })
-    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-      { quantity, price_data: { currency: PRICING.currency, unit_amount: PRICING.firstCopyCents, product_data: product('') } },
-    ]
 
-    const taxed = process.env.STRIPE_TAX_ENABLED === 'true'
-    // Flat rate per order; the customer picks the speed on Stripe's page.
-    const shipping_options = Object.values(SHIP_TO[country].rates).map((option) => ({
-      shipping_rate_data: {
-        type: 'fixed_amount' as const,
-        display_name: `${option.name} shipping`,
-        fixed_amount: { amount: option.cents, currency: PRICING.currency },
-        delivery_estimate: {
-          minimum: { unit: 'business_day' as const, value: option.minDays },
-          maximum: { unit: 'business_day' as const, value: option.maxDays },
-        },
-        metadata: { method: option.method },
-        ...(taxed ? { tax_behavior: 'exclusive' as const } : {}),
-      },
-    }))
-
-    const session = await getStripe().checkout.sessions.create({
+    // Sales tax needs Stripe Tax switched on in the Stripe dashboard as well as STRIPE_TAX_ENABLED=true here.
+    const wantsTax = process.env.STRIPE_TAX_ENABLED === 'true'
+    const params = (taxed: boolean, named: boolean): Stripe.Checkout.SessionCreateParams => ({
       mode: 'payment',
-      line_items,
+      line_items: [
+        {
+          quantity,
+          price_data: {
+            currency: PRICING.currency,
+            unit_amount: PRICING.firstCopyCents,
+            product_data: product(''),
+            ...(taxed ? { tax_behavior: 'exclusive' as const } : {}),
+          },
+        },
+      ],
       shipping_address_collection: { allowed_countries: countries },
-      shipping_options,
+      // Flat rate per order; the customer picks the speed on Stripe's page.
+      shipping_options: Object.values(SHIP_TO[country].rates).map((option) => ({
+        shipping_rate_data: {
+          type: 'fixed_amount' as const,
+          display_name: `${option.name} shipping`,
+          fixed_amount: { amount: option.cents, currency: PRICING.currency },
+          delivery_estimate: {
+            minimum: { unit: 'business_day' as const, value: option.minDays },
+            maximum: { unit: 'business_day' as const, value: option.maxDays },
+          },
+          metadata: { method: option.method },
+          ...(taxed ? { tax_behavior: 'exclusive' as const } : {}),
+        },
+      })),
       phone_number_collection: { enabled: true },
-      // Sales tax: turn on once Stripe Tax is set up in the Stripe dashboard (STRIPE_TAX_ENABLED=true).
       ...(taxed ? { automatic_tax: { enabled: true } } : {}),
+      // The Stripe account is shared with another business, so name this shop on the payment page
+      // and after the account's name on the card statement.
+      ...(named ? { branding_settings: { display_name: SITE.name } } : {}),
       metadata: { project_id: projectId, quantity: String(quantity) },
-      payment_intent_data: { metadata: { project_id: projectId } },
+      payment_intent_data: { metadata: { project_id: projectId }, ...(named ? { statement_descriptor_suffix: 'EPIC PET CAL' } : {}) },
       success_url: `${SITE.url}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE.url}/checkout?p=${projectId}`,
     })
+
+    let session: Stripe.Checkout.Session
+    try {
+      session = await getStripe().checkout.sessions.create(params(wantsTax, true))
+    } catch (error) {
+      // Never lose a sale to an optional setting: sell without tax and without the shop name, and tell the owner.
+      console.error('checkout failed, retrying plain:', error)
+      session = await getStripe().checkout.sessions.create(params(false, false))
+      after(() =>
+        alertOwner({
+          urgent: true,
+          title: 'Stripe refused a checkout setting',
+          lines: ['The checkout was started without sales tax and without the shop name so the sale was not lost.', error instanceof Error ? error.message : String(error), wantsTax && 'If this is about tax, finish setting up Stripe Tax in the Stripe dashboard.'],
+        })
+      )
+    }
 
     return NextResponse.json({ url: session.url })
   } catch (error) {
