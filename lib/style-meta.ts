@@ -79,7 +79,7 @@ export function isNewStyle(id: StyleId): boolean {
   return id === 'renaissance-royals'
 }
 
-const MISSING_PREVIEWS = new Set(['galactic-emperor-cat'])
+const MISSING_PREVIEWS = new Set<string>()
 
 export function previewSrc(styleId: string, petType: PetType = 'dog'): string {
   const key = `${styleId}-${petType}`

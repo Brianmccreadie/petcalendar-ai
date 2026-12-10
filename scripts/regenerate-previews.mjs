@@ -57,7 +57,7 @@ const FIXED_CAST = {
   'renaissance-royals-cat.jpg': 'grey',
 }
 // The hero shows these above a particular month's dates, so the picture is of that month.
-const FIXED_MONTH = { 'space-explorer-dog.jpg': 1, 'renaissance-royals-cat.jpg': 2, 'hero-1.jpg': 3, 'cozy-vibes-dog.jpg': 12 }
+const FIXED_MONTH = { 'space-explorer-dog.jpg': 1, 'renaissance-royals-cat.jpg': 2, 'hero-1.jpg': 10, 'cozy-vibes-dog.jpg': 12 }
 // Real pets, used only when PREVIEW_REAL_DIR holds their photos.
 const REAL = {
   'fashion-week-dog.jpg': 'bonnie',
@@ -79,7 +79,8 @@ function pick(styleId, file, wantShot, fixedMonth) {
   for (let n = 0; n < 60; n++) {
     const seed = `preview-${file}-${n}`
     const plan = shotPlan(`${styleId}:${seed}`)
-    const months = fixedMonth ? [fixedMonth] : plan.map((_, i) => i + 1)
+    // July is left out: a grid where every fourth picture is flags and fireworks hides the themes.
+    const months = fixedMonth ? [fixedMonth] : plan.map((_, i) => i + 1).filter((month) => month !== 7)
     for (const month of months) if (plan[month - 1].shot === wantShot) return { seed, month }
   }
   return { seed: `preview-${file}`, month: fixedMonth ?? 6 }
@@ -102,7 +103,8 @@ for (const job of jobs) {
   // Step through the stand-ins so neighbouring themes show different animals.
   job.cast = FIXED_CAST[job.file] ?? pool[(job.s * 5 + job.t * 3) % pool.length]
   job.real = realDir && REAL[job.file] && existsSync(path.join(realDir, `${REAL[job.file]}-1.jpg`)) ? REAL[job.file] : null
-  const wantShot = GOOD_SHOTS[(job.s * 2 + job.t * 4) % GOOD_SHOTS.length]
+  // The hero picture is the site's social preview, so it gets the low-angle shot with the face clear.
+  const wantShot = job.file === 'hero-1.jpg' ? 7 : GOOD_SHOTS[(job.s * 2 + job.t * 4) % GOOD_SHOTS.length]
   Object.assign(job, pick(job.style, job.file, wantShot, FIXED_MONTH[job.file]), { wantShot })
 }
 
