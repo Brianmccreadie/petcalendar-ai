@@ -3,6 +3,7 @@ import { jsonError, readJson } from '@/lib/api'
 import { calendarYearOptions } from '@/lib/config'
 import { generateCalendar } from '@/lib/generation'
 import { createAdminSupabaseClient } from '@/lib/supabase-admin'
+import { isMix, pickMonthStyles } from '@/lib/mix'
 import { isStyleId, isUuid } from '@/lib/validate'
 
 // Generation continues in after() once the response is sent, so give it room.
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     const body = await readJson<{ project_id?: unknown; style?: unknown; startYear?: unknown; retryFailed?: unknown }>(request)
     const projectId = body?.project_id
     if (!isUuid(projectId)) return jsonError('project_id is required.', 400)
-    if (body?.style !== undefined && !isStyleId(body.style)) return jsonError('Unknown theme.', 400)
+    if (body?.style !== undefined && !isStyleId(body.style) && !isMix(body.style)) return jsonError('Unknown theme.', 400)
 
     const supabase = createAdminSupabaseClient()
     const { data: project } = await supabase.from('projects').select('*').eq('id', projectId).maybeSingle()
@@ -36,8 +37,11 @@ export async function POST(request: Request) {
 
     const year = Number(body?.startYear)
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() }
-    const styleChanged = isStyleId(body?.style) && body.style !== project.style
-    if (isStyleId(body?.style)) updates.style = body.style
+    const style = isStyleId(body?.style) || isMix(body?.style) ? (body?.style as string) : null
+    const styleChanged = Boolean(style) && style !== project.style
+    if (style) updates.style = style
+    // A different theme each month: choose the twelve once, so redoing a page keeps its theme.
+    if (styleChanged) updates.month_styles = isMix(style) ? pickMonthStyles(`${projectId}:${Date.now()}`) : null
     if (calendarYearOptions().includes(year)) updates.start_year = year
 
     const { count: pageCount } = await supabase

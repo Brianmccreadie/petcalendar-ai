@@ -14,11 +14,12 @@ import {
 import { IMAGE_CONCURRENCY } from './ai/config'
 import { petIndexForMonth } from './calendar/layout'
 import { LIMITS } from './config'
+import { isMix, pageStyle } from './mix'
 import { normaliseGeneratedImage, normalisePetPhoto } from './images'
 import { describeSubjects, getCoverPrompt, getPromptForMonth } from './prompts'
 import { fetchStoredImage, uploadGeneratedImage, uploadPetPhoto } from './storage'
 import { createAdminSupabaseClient } from './supabase-admin'
-import type { CalendarPage, Pet, PetPhoto, Project, StyleId } from './types'
+import type { CalendarPage, Pet, PetPhoto, Project } from './types'
 
 export interface PetWithPhotos {
   pet: Pet
@@ -72,7 +73,15 @@ function toSubject(p: PetWithPhotos): PetSubject {
   return { name: p.pet.name, petType: p.pet.pet_type }
 }
 
-function planPages(ctx: ProjectContext, style: StyleId): PagePlan[] {
+/**
+ * The theme name that seeds the shot plan. A mixed calendar uses one plan for
+ * all twelve months, so no two months share a pose even though their themes differ.
+ */
+function shotStyle(project: Project, month: number | null | undefined): string {
+  return isMix(project.style) ? project.style : pageStyle(project, month)
+}
+
+function planPages(ctx: ProjectContext): PagePlan[] {
   const together = ctx.project.multi_pet_mode === 'together' && ctx.pets.length > 1
   const everyone = ctx.pets
   const plans: PagePlan[] = [
@@ -81,7 +90,7 @@ function planPages(ctx: ProjectContext, style: StyleId): PagePlan[] {
       pageType: 'cover',
       month: null,
       subjects: everyone,
-      scene: getCoverPrompt(style, describeSubjects(everyone.map(toSubject))),
+      scene: getCoverPrompt(pageStyle(ctx.project, null), describeSubjects(everyone.map(toSubject))),
     },
   ]
   for (let month = 1; month <= 12; month++) {
@@ -90,7 +99,7 @@ function planPages(ctx: ProjectContext, style: StyleId): PagePlan[] {
       pageType: 'month',
       month,
       subjects,
-      scene: getPromptForMonth(style, month, describeSubjects(subjects.map(toSubject))),
+      scene: getPromptForMonth(pageStyle(ctx.project, month), month, describeSubjects(subjects.map(toSubject))),
     })
   }
   return plans
@@ -208,8 +217,7 @@ export async function generateCalendar(projectId: string, options: { onlyIncompl
   const ctx = await loadProjectContext(projectId)
   if (!ctx || ctx.pets.length === 0) throw new NotFoundError('Project has no pets with photos')
 
-  const style = ctx.project.style as StyleId
-  const plans = planPages(ctx, style)
+  const plans = planPages(ctx)
   const now = () => new Date().toISOString()
 
   await supabase.from('projects').update({ status: 'generating', updated_at: now() }).eq('id', projectId)
@@ -259,7 +267,7 @@ export async function generateCalendar(projectId: string, options: { onlyIncompl
           .update({ status: 'generating', generation_attempts: (page.generation_attempts ?? 0) + 1, updated_at: now() })
           .eq('id', page.id)
         const references = await collectReferences(plan.subjects, plan.month ?? 0, cache)
-        const prompt = buildScenePrompt(plan.scene, plan.subjects.map(toSubject), shotDirection(plan.pageType, plan.month, style, projectId), style)
+        const prompt = buildScenePrompt(plan.scene, plan.subjects.map(toSubject), shotDirection(plan.pageType, plan.month, shotStyle(ctx.project, plan.month), projectId), pageStyle(ctx.project, plan.month))
         await renderAndStore(page, prompt, references, null)
       } catch (error) {
         console.error(`[generate] page ${page.page_type}/${page.month_number ?? '-'} failed:`, error)
@@ -314,8 +322,8 @@ export async function regeneratePage(
   const scene =
     page.prompt ||
     (page.page_type === 'cover'
-      ? getCoverPrompt(ctx.project.style as StyleId, describeSubjects(cast.map(toSubject)))
-      : getPromptForMonth(ctx.project.style as StyleId, page.month_number ?? 1, describeSubjects(cast.map(toSubject))))
+      ? getCoverPrompt(pageStyle(ctx.project, null), describeSubjects(cast.map(toSubject)))
+      : getPromptForMonth(pageStyle(ctx.project, page.month_number), page.month_number ?? 1, describeSubjects(cast.map(toSubject))))
 
   await supabase
     .from('calendar_pages')
@@ -353,13 +361,13 @@ export async function regeneratePage(
     if (instructions && page.cloudinary_url) {
       const previous = await fetchStoredImage(page.cloudinary_url)
       references = [...references, previousRenderReference(previous.data, previous.mimeType)]
-      prompt = buildRevisionPrompt(scene, cast.map(toSubject), instructions, ctx.project.style)
+      prompt = buildRevisionPrompt(scene, cast.map(toSubject), instructions, pageStyle(ctx.project, page.month_number))
     } else {
       prompt = buildScenePrompt(
         scene,
         cast.map(toSubject),
-        shotDirection(page.page_type, page.month_number, ctx.project.style, page.project_id),
-        ctx.project.style
+        shotDirection(page.page_type, page.month_number, shotStyle(ctx.project, page.month_number), page.project_id),
+        pageStyle(ctx.project, page.month_number)
       )
     }
 

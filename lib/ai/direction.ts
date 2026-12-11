@@ -66,7 +66,7 @@ function seeded(seed: number): () => number {
  * the seed, so redoing a page keeps its idea while two calendars of the same
  * theme come out differently.
  */
-function shotPlan(seed: string): { shot: number; to: Side }[] {
+export function shotPlan(seed: string): { shot: number; to: Side }[] {
   const random = seeded(hash(seed))
   const order = SHOTS.map((_, i) => i)
   for (let i = order.length - 1; i > 0; i--) {
@@ -105,7 +105,7 @@ export function shotDirection(pageType: 'cover' | 'month' | 'back', month: numbe
     facing,
     'The reference photos are an identity sheet only. They tell you who this animal is — its colours, markings, face and build — and nothing about how it should stand. Draw the animal afresh in this new pose, from this new camera angle, with a new expression. Do not copy, trace or paste the pose, body angle, head direction or crop from any reference photo; a page where the pet stands exactly as it does in the reference is wrong.',
     'This is one page of a twelve-month calendar in which every month must show a visibly different pose, distance and angle, like a photographer following the same pet through a day of exploring the place: it moves around the scene, looks at things, sniffs them, climbs on them and plays with them.',
-    'If the scene brief already describes a specific action, keep that action and apply this framing and this direction to it. Adapt naturally to the species — a bird perches or flies, a fish swims, a reptile basks, climbs or crawls, a small animal burrows or stands up to sniff — and, with several pets, to the group.',
+    'If the scene brief already describes a specific action, keep that action and apply this framing and this direction to it. Adapt naturally to the species — a bird perches or flies, a reptile basks, climbs or crawls, a small animal burrows or stands up to sniff — and, with several pets, to the group.',
   ]
     .filter(Boolean)
     .join('\n')
@@ -124,6 +124,13 @@ export const ANATOMY_RULE = [
   'Keep all the personality, the animal way. When the brief describes a human activity (cooking, playing music, pouring a drink, casting a spell), stage it so the pet is caught in the middle of it as an animal: nose in the bowl, a paw planted on the table edge or the instrument, the tool in its mouth, the object knocked over, floating, or already in motion beside it. Costume, expression and mischief carry the joke, not a human pose.',
   'Props are never gripped. An object is held in the mouth, rests under or against one front paw (one of the four legs), is strapped to the outfit, floats by magic, or lies beside the pet.',
 ].join(' ')
+
+/**
+ * A fish dressed up and standing in the open air looks wrong and breaks the
+ * real-animal rule, so it stays in water and the theme is built around its tank.
+ */
+export const WATER_RULE =
+  'WATER — if the pet is a fish or another animal that lives under water, this overrides the scene brief: the pet is always fully under water, swimming the way that animal really swims. Unless the scene itself is under water, the pet is inside a clear glass fish bowl or tank that sits in the scene as the centre of attention, drawn large so the pet is easy to see; it is never in the open air, on the ground, or in a puddle, stream or other shallow water. The theme is carried by the place around the tank, by small themed ornaments on the gravel inside it and beside it (for a pirate theme: a tiny shipwreck and treasure chest in the tank, a little pirate hat resting on the rim), and at most one small piece of costume on the pet. For any other animal, ignore this paragraph.'
 
 export const LOOK_RULES = [
   'Look: a real photograph by a skilled editorial animal photographer — not a digital painting, 3D render or glossy poster. One camera, one lens, believable depth of field.',

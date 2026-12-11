@@ -94,6 +94,8 @@ export interface Project {
   start_year: number
   /** The customer's colour for the dates page; empty means the theme's own. */
   accent_color?: string | null
+  /** For a calendar with a different theme each month (style `mix`): twelve theme ids, January first. */
+  month_styles?: string[] | null
   created_at: string
   updated_at: string
 }

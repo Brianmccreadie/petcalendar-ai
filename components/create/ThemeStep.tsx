@@ -9,10 +9,14 @@ import { possessive, joinPetNames } from '@/lib/calendar/layout'
 import { useSavedProjects } from '@/lib/client/project-store'
 import { calendarYearOptions, defaultCalendarYear } from '@/lib/config'
 import { STYLE_CATEGORIES, previewSrc, styleById, styleMeta, type StyleCategory } from '@/lib/style-meta'
-import { CALENDAR_STYLES, type PetType } from '@/lib/types'
+import { CALENDAR_STYLES, type PetType, type StyleId } from '@/lib/types'
+import { MIX_ID, isMix } from '@/lib/mix'
 import { isStyleId } from '@/lib/validate'
 import MissingProject from './MissingProject'
 import StepHeader from './StepHeader'
+
+// The four pictures on the card for a calendar with a different theme each month.
+const MIX_SAMPLES: StyleId[] = ['space-explorer', 'wild-west', 'cooking-show', 'snow-day']
 
 export default function ThemeStep() {
   const router = useRouter()
@@ -20,7 +24,7 @@ export default function ThemeStep() {
   const projectId = params.get('p')
   const presetTheme = params.get('theme')
 
-  const [selected, setSelected] = useState<string>(isStyleId(presetTheme) ? presetTheme : '')
+  const [selected, setSelected] = useState<string>(isStyleId(presetTheme) || isMix(presetTheme) ? (presetTheme as string) : '')
   const [category, setCategory] = useState<StyleCategory | 'all'>('all')
   const [query, setQuery] = useState('')
   const [year, setYear] = useState(defaultCalendarYear())
@@ -44,6 +48,7 @@ export default function ThemeStep() {
 
   const who = names.length ? joinPetNames(names) : 'your pet'
   const selectedStyle = styleById(selected)
+  const selectedName = isMix(selected) ? 'A different theme each month' : selectedStyle?.name
 
   async function handleGenerate() {
     if (!selected || submitting) return
@@ -96,6 +101,28 @@ export default function ThemeStep() {
         <p className="py-20 text-center text-ink-soft">No themes match “{query}”.</p>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4" role="radiogroup" aria-label="Theme">
+          {category === 'all' && !query.trim() && (
+            <li>
+              <button type="button" role="radio" aria-checked={isMix(selected)} onClick={() => setSelected(MIX_ID)} className="group block w-full text-left">
+                <span
+                  className={`relative grid aspect-[3/2] grid-cols-2 grid-rows-2 overflow-hidden rounded-[6px] bg-rule transition-shadow ${
+                    isMix(selected) ? 'shadow-[0_0_0_3px_var(--color-paper),0_0_0_6px_var(--color-gold)]' : ''
+                  }`}
+                >
+                  {MIX_SAMPLES.map((id) => (
+                    <Image key={id} src={previewSrc(id, petType)} alt="" width={300} height={200} sizes="(max-width: 768px) 25vw, 13vw" className="h-full w-full object-cover" />
+                  ))}
+                  {isMix(selected) && (
+                    <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-ink text-ivory">
+                      <Check size={18} strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                <span className="mt-2.5 block font-display text-xl leading-tight">A different theme each month</span>
+                <span className="mt-0.5 block text-sm text-ink-soft">We pick twelve of our themes for you, one for every month.</span>
+              </button>
+            </li>
+          )}
           {styles.map((style) => {
             const active = selected === style.id
             return (
@@ -155,7 +182,7 @@ export default function ThemeStep() {
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm font-semibold text-ink-soft" aria-live="polite">
-              {error ? <span className="text-signal">{error}</span> : selectedStyle ? selectedStyle.name : 'Choose a theme to continue'}
+              {error ? <span className="text-signal">{error}</span> : selectedName ?? 'Choose a theme to continue'}
             </p>
             <button type="button" className="btn btn-primary" onClick={handleGenerate} disabled={!selected || submitting}>
               {submitting ? 'Starting…' : 'Create my calendar'} {!submitting && <ArrowRight />}

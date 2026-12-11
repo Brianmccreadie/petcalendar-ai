@@ -15,7 +15,7 @@ export const faqs = [
   },
   {
     q: 'What kinds of pets work?',
-    a: 'Dogs and cats give the most reliable results. Rabbits, birds, hamsters, reptiles, horses and fish work too — clear, well-lit photos matter more than species.',
+    a: 'Dogs and cats give the most reliable results. Rabbits, birds, hamsters, reptiles and horses work too — clear, well-lit photos matter more than species.',
   },
   {
     q: 'Can I change individual months?',

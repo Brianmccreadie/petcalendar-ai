@@ -1,4 +1,5 @@
-import { ALL_STYLES, type PetType, type StyleId } from './types'
+import { MIX_STYLE, isMix } from './mix'
+import { ALL_STYLES, type CalendarStyle, type PetType, type StyleId } from './types'
 
 export type StyleCategory = 'outdoors' | 'adventure' | 'funny' | 'glam' | 'cozy' | 'spooky'
 
@@ -69,7 +70,8 @@ export function styleMeta(id: StyleId) {
   return META[id]
 }
 
-export function styleById(id: string | null | undefined) {
+export function styleById(id: string | null | undefined): CalendarStyle | undefined {
+  if (isMix(id)) return MIX_STYLE
   return ALL_STYLES.find((s) => s.id === id)
 }
 
@@ -79,7 +81,7 @@ export function isNewStyle(id: StyleId): boolean {
   return id === 'renaissance-royals'
 }
 
-const MISSING_PREVIEWS = new Set(['galactic-emperor-cat'])
+const MISSING_PREVIEWS = new Set<string>()
 
 export function previewSrc(styleId: string, petType: PetType = 'dog'): string {
   const key = `${styleId}-${petType}`

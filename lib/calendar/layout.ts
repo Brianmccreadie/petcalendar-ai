@@ -1,5 +1,5 @@
-// Pure calendar maths shared by the on-screen preview (SVG), the printed PDF
-// and the HyperFrames reveal video, so all three always agree.
+// Pure calendar maths shared by the on-screen preview (SVG) and the printed PDF,
+// so they always agree.
 
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

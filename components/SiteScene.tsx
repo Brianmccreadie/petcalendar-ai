@@ -13,7 +13,6 @@ const MASCOTS: [prefix: string, name: CutoutName, flip?: boolean][] = [
   ['/dashboard', 'sheriff'],
   ['/order', 'pig'],
   ['/share', 'musketeer'],
-  ['/reveal', 'cherub'],
   ['/privacy', 'bunny'],
   ['/terms', 'duchess'],
 ]
